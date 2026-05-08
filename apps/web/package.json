@@ -15,6 +15,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "check": "npm run lint && npm run typecheck && npm run format:check",
+    "db:types": "echo 'Run via MCP: ask Cascade to call mcp5_generate_typescript_types, or use: npx supabase gen types typescript --project-id fxlvnfxigifpnuhkqjje > src/lib/supabase/types.ts'",
     "prepare": "cd ../.. && husky apps/web/.husky"
   },
   "dependencies": {

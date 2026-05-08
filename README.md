@@ -60,8 +60,8 @@ Urutan dikunci di [`docs/plans/00-overview.md`](./docs/plans/00-overview.md). **
 
 | # | Plan | Status |
 |---|---|---|
-| 01 | Project Setup & Tooling | 🚧 In progress |
-| 02 | Database Schema & RLS | ⏳ Pending |
+| 01 | Project Setup & Tooling | ✅ Done |
+| 02 | Database Schema & RLS | ✅ Done |
 | 03 | Google OAuth + Onboarding | ⏳ Pending |
 | 04 | Folders CRUD | ⏳ Pending |
 | 05 | Upload & AI Extraction | ⏳ Pending |

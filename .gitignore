@@ -1,0 +1,52 @@
+# ── Dependencies ──
+node_modules/
+.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# ── Next.js build output ──
+.next/
+out/
+build/
+dist/
+
+# ── Environment ──
+.env
+.env.local
+.env.*.local
+!.env.local.example
+
+# ── Testing ──
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# ── Logs ──
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── OS / Editor ──
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ── Supabase ──
+supabase/.temp/
+supabase/.branches/
+
+# ── Misc ──
+*.tsbuildinfo
+next-env.d.ts
+
+# ── Temp extraction helper (dari session sebelumnya) ──
+docs/_extract.ps1
+docs/_prd.txt
+docs/_schema.txt
+docs/_prd_raw.xml

@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LernMeister — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --surface3: #222d42;
+    --border: #2a3550;
+    --border2: #364060;
+    --blue: #3b82f6;
+    --blue2: #60a5fa;
+    --blue-dim: rgba(59,130,246,0.12);
+    --blue-glow: rgba(59,130,246,0.25);
+    --green: #10b981;
+    --green-dim: rgba(16,185,129,0.12);
+    --amber: #f59e0b;
+    --amber-dim: rgba(245,158,11,0.12);
+    --red: #ef4444;
+    --red-dim: rgba(239,68,68,0.12);
+    --purple: #8b5cf6;
+    --purple-dim: rgba(139,92,246,0.12);
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --text3: #4b5f7a;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --r: 12px;
+    --r2: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── LAYOUT ── */
+  .app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 24px 0;
+  }
+  .logo {
+    padding: 0 20px 28px;
+    font-family: var(--font-head);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .logo span { color: var(--blue); }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    border-radius: 0;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+  .nav-item:hover { color: var(--text); background: var(--blue-dim); }
+  .nav-item.active { color: var(--blue2); border-left-color: var(--blue); background: var(--blue-dim); }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  .nav-divider { height: 1px; background: var(--border); margin: 12px 20px; }
+  .sidebar-bottom { margin-top: auto; padding: 16px 20px; }
+  .user-pill {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-radius: var(--r2);
+    cursor: pointer;
+  }
+  .avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: white;
+    flex-shrink: 0;
+  }
+  .user-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .user-level { font-size: 11px; color: var(--text2); }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--bg);
+  }
+
+  /* ── PAGE SYSTEM ── */
+  .page { display: none; padding: 32px 36px; animation: fadeIn 0.2s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 32px;
+  }
+  .page-title {
+    font-family: var(--font-head);
+    font-size: 26px; font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .page-subtitle { font-size: 14px; color: var(--text2); margin-top: 3px; }
+  .topbar-actions { display: flex; gap: 10px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 18px;
+    border-radius: var(--r2);
+    font-family: var(--font-body);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; border: none;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-primary:hover { background: #2563eb; transform: translateY(-1px); box-shadow: 0 4px 16px var(--blue-glow); }
+  .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--border2); background: var(--surface2); }
+  .btn-green { background: var(--green); color: white; }
+  .btn-green:hover { background: #059669; transform: translateY(-1px); }
+  .btn-sm { padding: 6px 13px; font-size: 12px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 20px;
+  }
+  .card-hover { cursor: pointer; transition: all 0.2s; }
+  .card-hover:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+
+  /* ── STAT CARDS ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 18px 20px;
+  }
+  .stat-label { font-size: 12px; color: var(--text2); font-weight: 500; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-family: var(--font-head); font-size: 32px; font-weight: 700; line-height: 1; }
+  .stat-sub { font-size: 12px; color: var(--text2); margin-top: 6px; }
+  .stat-green .stat-value { color: var(--green); }
+  .stat-blue .stat-value { color: var(--blue2); }
+  .stat-amber .stat-value { color: var(--amber); }
+  .stat-purple .stat-value { color: var(--purple); }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-green { background: var(--green-dim); color: var(--green); }
+  .badge-blue { background: var(--blue-dim); color: var(--blue2); }
+  .badge-amber { background: var(--amber-dim); color: var(--amber); }
+  .badge-red { background: var(--red-dim); color: var(--red); }
+  .badge-purple { background: var(--purple-dim); color: var(--purple); }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title { font-family: var(--font-head); font-size: 16px; font-weight: 600; }
+
+  /* ── GRID ── */
+  .folders-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* ── FOLDER CARD ── */
+  .folder-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .folder-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--folder-color, var(--blue));
+  }
+  .folder-card:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+  .folder-name { font-family: var(--font-head); font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .folder-lang { font-size: 12px; color: var(--text2); margin-bottom: 14px; }
+  .folder-stats { display: flex; gap: 14px; margin-bottom: 14px; }
+  .folder-stat { font-size: 12px; color: var(--text2); }
+  .folder-stat strong { color: var(--text); font-weight: 600; }
+  .folder-footer { display: flex; align-items: center; justify-content: space-between; }
+  .progress-bar { height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 14px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--folder-color, var(--blue)); border-radius: 2px; transition: width 0.3s; }
+
+  /* ── STREAK ── */
+  .streak-bar {
+    display: flex; gap: 6px; align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px 20px;
+    margin-bottom: 28px;
+  }
+  .streak-day {
+    width: 28px; height: 28px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600;
+    background: var(--border);
+    color: var(--text3);
+  }
+  .streak-day.done { background: var(--blue-dim); color: var(--blue2); border: 1px solid var(--blue); }
+  .streak-day.today { background: var(--blue); color: white; }
+  .streak-info { margin-left: auto; text-align: right; }
+  .streak-count { font-family: var(--font-head); font-size: 24px; font-weight: 700; color: var(--amber); }
+  .streak-label { font-size: 12px; color: var(--text2); }
+
+  /* ── MISSED ITEMS ── */
+  .missed-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .missed-item:last-child { border-bottom: none; }
+  .missed-word { font-size: 14px; font-weight: 500; }
+  .missed-trans { font-size: 13px; color: var(--text2); }
+  .missed-count { font-size: 12px; color: var(--red); font-weight: 600; }
+
+  /* ═══════════════════════════════
+     PAGE: FOLDER DETAIL
+  ═══════════════════════════════ */
+  .folder-header-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 24px;
+    margin-bottom: 24px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    border-top: 3px solid var(--blue);
+  }
+  .knowledge-tabs {
+    display: flex; gap: 4px; margin-bottom: 20px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r2); padding: 4px;
+    width: fit-content;
+  }
+  .ktab {
+    padding: 7px 16px; border-radius: 6px; font-size: 13px; font-weight: 500;
+    cursor: pointer; color: var(--text2); transition: all 0.15s;
+  }
+  .ktab.active { background: var(--blue); color: white; }
+  .ktab:hover:not(.active) { color: var(--text); background: var(--surface2); }
+
+  .vocab-item {
+    display: grid; grid-template-columns: 1fr 1fr 2fr;
+    gap: 12px; align-items: center;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .vocab-de { font-weight: 600; }
+  .vocab-id { color: var(--text2); }
+  .vocab-ctx {
+    font-size: 12px; color: var(--text3);
+    background: var(--surface2);
+    padding: 4px 10px; border-radius: 4px;
+    width: fit-content;
+  }
+
+  .grammar-item {
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    margin-bottom: 8px;
+  }
+  .grammar-pattern { font-family: var(--font-head); font-size: 15px; font-weight: 600; color: var(--blue2); margin-bottom: 6px; }
+  .grammar-example { font-size: 13px; color: var(--text2); font-style: italic; }
+
+  /* ═══════════════════════════════
+     PAGE: UPLOAD
+  ═══════════════════════════════ */
+  .upload-zone {
+    border: 2px dashed var(--border2);
+    border-radius: var(--r);
+    padding: 48px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 24px;
+    background: var(--surface);
+  }
+  .upload-zone:hover { border-color: var(--blue); background: var(--blue-dim); }
+  .upload-icon { font-size: 40px; margin-bottom: 12px; }
+  .upload-title { font-family: var(--font-head); font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+  .upload-sub { font-size: 13px; color: var(--text2); }
+  .privacy-banner {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--green-dim);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: var(--r2);
+    padding: 12px 16px;
+    font-size: 13px; color: var(--green);
+    margin-bottom: 24px;
+  }
+
+  .file-list { display: flex; flex-direction: column; gap: 10px; }
+  .file-item {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 14px 16px;
+  }
+  .file-icon { font-size: 22px; }
+  .file-info { flex: 1; }
+  .file-name { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .file-size { font-size: 12px; color: var(--text2); }
+  .file-status { font-size: 12px; font-weight: 600; }
+  .file-progress { height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .file-progress-fill { height: 100%; background: var(--blue); border-radius: 2px; transition: width 1s; }
+  .status-done { color: var(--green); }
+  .status-processing { color: var(--blue2); }
+  .status-queued { color: var(--text3); }
+
+  /* ═══════════════════════════════
+     PAGE: REVIEW SESSION
+  ═══════════════════════════════ */
+  .session-wrap { max-width: 700px; margin: 0 auto; }
+  .session-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .timer-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 8px 18px;
+    font-family: var(--font-head);
+    font-size: 20px; font-weight: 700;
+    color: var(--blue2);
+  }
+  .timer-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .session-progress { flex: 1; margin: 0 20px; }
+  .session-prog-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .session-prog-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--purple)); border-radius: 3px; transition: width 0.5s; }
+  .session-count { font-size: 12px; color: var(--text2); text-align: right; margin-top: 5px; }
+  .score-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--amber-dim);
+    border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 30px; padding: 8px 16px;
+    font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--amber);
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 32px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .question-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--blue), var(--purple));
+  }
+  .q-type-badge { margin-bottom: 16px; }
+  .q-text {
+    font-family: var(--font-head);
+    font-size: 20px; font-weight: 600;
+    line-height: 1.4; margin-bottom: 28px;
+    color: var(--text);
+  }
+  .q-highlight { color: var(--blue2); }
+
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .option {
+    padding: 14px 18px;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: var(--r2);
+    font-size: 15px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .option:hover { border-color: var(--blue); color: var(--blue2); background: var(--blue-dim); }
+  .option.correct { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+  .option.wrong { border-color: var(--red); color: var(--red); background: var(--red-dim); }
+
+  .feedback-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 16px;
+    font-size: 14px; color: var(--text2);
+    display: none;
+    margin-bottom: 16px;
+  }
+  .feedback-card.show { display: block; animation: fadeIn 0.2s; }
+  .feedback-correct { border-color: rgba(16,185,129,0.4); color: var(--green); }
+  .feedback-wrong { border-color: rgba(239,68,68,0.4); }
+  .feedback-title { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+
+  .q-actions { display: flex; justify-content: space-between; align-items: center; }
+
+  /* ═══════════════════════════════
+     PAGE: FLASHCARD
+  ═══════════════════════════════ */
+  .flash-wrap { max-width: 560px; margin: 0 auto; }
+  .flash-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 36px;
+  }
+  .due-badge {
+    background: var(--purple-dim);
+    border: 1px solid rgba(139,92,246,0.3);
+    border-radius: 30px; padding: 6px 16px;
+    font-size: 13px; font-weight: 600; color: var(--purple);
+  }
+
+  .flashcard-scene { perspective: 1000px; height: 260px; margin-bottom: 28px; cursor: pointer; }
+  .flashcard-inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .flashcard-inner.flipped { transform: rotateY(180deg); }
+  .flashcard-face {
+    position: absolute; inset: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    backface-visibility: hidden;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 32px;
+    border-top: 3px solid var(--purple);
+  }
+  .flashcard-face.back { transform: rotateY(180deg); border-top-color: var(--green); }
+  .card-hint { font-size: 12px; color: var(--text3); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px; }
+  .card-word { font-family: var(--font-head); font-size: 36px; font-weight: 700; margin-bottom: 8px; }
+  .card-article { font-size: 16px; color: var(--blue2); font-weight: 500; margin-bottom: 8px; }
+  .card-translation { font-size: 20px; color: var(--text2); margin-bottom: 12px; }
+  .card-example { font-size: 14px; color: var(--text3); font-style: italic; text-align: center; line-height: 1.5; }
+  .flip-hint { font-size: 12px; color: var(--text3); text-align: center; margin-bottom: 24px; }
+
+  .rating-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .rating-btn {
+    padding: 12px; border-radius: var(--r2); border: 2px solid;
+    font-family: var(--font-body); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s; text-align: center;
+  }
+  .r-again { border-color: var(--red); color: var(--red); background: var(--red-dim); }
+  .r-again:hover { background: var(--red); color: white; }
+  .r-hard { border-color: var(--amber); color: var(--amber); background: var(--amber-dim); }
+  .r-hard:hover { background: var(--amber); color: white; }
+  .r-good { border-color: var(--blue); color: var(--blue2); background: var(--blue-dim); }
+  .r-good:hover { background: var(--blue); color: white; }
+  .r-easy { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+  .r-easy:hover { background: var(--green); color: white; }
+  .rating-label { font-size: 10px; margin-top: 4px; color: inherit; opacity: 0.7; display: block; }
+
+  .flash-progress-row { display: flex; gap: 4px; margin-bottom: 20px; }
+  .flash-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+  .flash-dot.done { background: var(--green); }
+  .flash-dot.current { background: var(--purple); }
+
+  /* ═══════════════════════════════
+     SCROLLBAR
+  ═══════════════════════════════ */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+
+  /* ── INPUT ── */
+  .input {
+    width: 100%;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--r2); padding: 10px 14px;
+    font-family: var(--font-body); font-size: 14px; color: var(--text);
+    outline: none; transition: border-color 0.15s;
+  }
+  .input:focus { border-color: var(--blue); }
+  .input-row { display: flex; gap: 10px; margin-bottom: 20px; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+  /* ── SESSION SUMMARY ── */
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 40px;
+    text-align: center;
+    max-width: 700px; margin: 0 auto;
+  }
+  .summary-score {
+    font-family: var(--font-head);
+    font-size: 80px; font-weight: 800;
+    background: linear-gradient(135deg, var(--blue2), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1; margin-bottom: 8px;
+  }
+  .summary-label { font-size: 16px; color: var(--text2); margin-bottom: 32px; }
+  .summary-stats { display: flex; justify-content: center; gap: 40px; margin-bottom: 32px; }
+  .s-stat-val { font-family: var(--font-head); font-size: 28px; font-weight: 700; }
+  .s-stat-lbl { font-size: 12px; color: var(--text2); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ── TOOLTIP ── */
+  .tooltip-wrap { position: relative; display: inline-flex; }
+
+  /* breadcrumb */
+  .breadcrumb {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text2);
+    margin-bottom: 24px;
+  }
+  .breadcrumb span { cursor: pointer; }
+  .breadcrumb span:hover { color: var(--blue2); }
+  .breadcrumb .sep { color: var(--text3); }
+  .breadcrumb .current { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="logo">Lern<span>Meister</span></div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <span class="nav-icon">⬡</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('folders')">
+      <span class="nav-icon">◫</span> My Folders
+    </div>
+    <div class="nav-item" onclick="showPage('flashcards')">
+      <span class="nav-icon">◈</span> Flashcards
+      <span class="badge badge-purple" style="margin-left:auto;font-size:10px">12</span>
+    </div>
+    <div class="nav-divider"></div>
+    <div class="nav-item" onclick="showPage('settings')">
+      <span class="nav-icon">⊙</span> Settings
+    </div>
+    <div class="sidebar-bottom">
+      <div class="user-pill">
+        <div class="avatar">RF</div>
+        <div>
+          <div class="user-name">Rafi</div>
+          <div class="user-level">German A1 🇩🇪</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ══════════════════════════════════
+         PAGE: DASHBOARD
+    ══════════════════════════════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Guten Morgen, Rafi 👋</div>
+          <div class="page-subtitle">You have 12 flashcards due and 3 folders ready to review.</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost btn-sm" onclick="showPage('upload')">＋ Upload Pages</button>
+          <button class="btn btn-primary" onclick="showPage('session')">▶ Start Review</button>
+        </div>
+      </div>
+
+      <!-- Streak -->
+      <div class="streak-bar">
+        <div style="font-size:13px;color:var(--text2);font-weight:500;margin-right:4px">This week</div>
+        <div class="streak-day done">Mo</div>
+        <div class="streak-day done">Di</div>
+        <div class="streak-day done">Mi</div>
+        <div class="streak-day done">Do</div>
+        <div class="streak-day today">Fr</div>
+        <div class="streak-day">Sa</div>
+        <div class="streak-day">So</div>
+        <div class="streak-info">
+          <div class="streak-count">🔥 12</div>
+          <div class="streak-label">day streak</div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card stat-blue">
+          <div class="stat-label">Total Vocab</div>
+          <div class="stat-value">247</div>
+          <div class="stat-sub">across 4 folders</div>
+        </div>
+        <div class="stat-card stat-green">
+          <div class="stat-label">Accuracy Rate</div>
+          <div class="stat-value">78%</div>
+          <div class="stat-sub">last 7 sessions</div>
+        </div>
+        <div class="stat-card stat-amber">
+          <div class="stat-label">Cards Due Today</div>
+          <div class="stat-value">12</div>
+          <div class="stat-sub" style="cursor:pointer;color:var(--blue2)" onclick="showPage('flashcards')">Review now →</div>
+        </div>
+        <div class="stat-card stat-purple">
+          <div class="stat-label">Sessions Done</div>
+          <div class="stat-value">31</div>
+          <div class="stat-sub">total all time</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Folders Quick Access -->
+        <div>
+          <div class="section-header">
+            <div class="section-title">Recent Folders</div>
+            <button class="btn btn-ghost btn-sm" onclick="showPage('folders')">See all</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="card card-hover" style="--folder-color:var(--blue);border-top:3px solid var(--blue);padding:16px" onclick="showPage('folder-detail')">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                <div>
+                  <div style="font-family:var(--font-head);font-size:14px;font-weight:600">Kapitel 3 — Berufe</div>
+                  <div style="font-size:12px;color:var(--text2);margin-top:2px">German · 45 vocab · 6 patterns</div>
+                </div>
+                <span class="badge badge-green">Ready</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:72%;--folder-color:var(--blue)"></div></div>
+              <div style="font-size:12px;color:var(--text2)">72% accuracy · Last reviewed 2 days ago</div>
+            </div>
+            <div class="card card-hover" style="--folder-color:var(--purple);border-top:3px solid var(--purple);padding:16px" onclick="showPage('folder-detail')">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                <div>
+                  <div style="font-family:var(--font-head);font-size:14px;font-weight:600">Kapitel 4 — Familie</div>
+                  <div style="font-size:12px;color:var(--text2);margin-top:2px">German · 38 vocab · 4 patterns</div>
+                </div>
+                <span class="badge badge-amber">Due</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:55%;--folder-color:var(--purple)"></div></div>
+              <div style="font-size:12px;color:var(--text2)">55% accuracy · Last reviewed 5 days ago</div>
+            </div>
+            <div class="card card-hover" style="--folder-color:var(--green);border-top:3px solid var(--green);padding:16px">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                <div>
+                  <div style="font-family:var(--font-head);font-size:14px;font-weight:600">Kapitel 1 — Hallo!</div>
+                  <div style="font-size:12px;color:var(--text2);margin-top:2px">German · 29 vocab · 3 patterns</div>
+                </div>
+                <span class="badge badge-green">Strong</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:91%;--folder-color:var(--green)"></div></div>
+              <div style="font-size:12px;color:var(--text2)">91% accuracy · Last reviewed today</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Most Missed -->
+        <div>
+          <div class="section-header">
+            <div class="section-title">Most Missed Words</div>
+            <span class="badge badge-red">Needs Work</span>
+          </div>
+          <div class="card" style="padding:4px 16px">
+            <div class="missed-item">
+              <div><div class="missed-word">die Arbeit</div><div class="missed-trans">work / job</div></div>
+              <div class="missed-count">✗ 7x</div>
+            </div>
+            <div class="missed-item">
+              <div><div class="missed-word">kaufen</div><div class="missed-trans">to buy</div></div>
+              <div class="missed-count">✗ 5x</div>
+            </div>
+            <div class="missed-item">
+              <div><div class="missed-word">der Bruder</div><div class="missed-trans">brother</div></div>
+              <div class="missed-count">✗ 4x</div>
+            </div>
+            <div class="missed-item">
+              <div><div class="missed-word">verstehen</div><div class="missed-trans">to understand</div></div>
+              <div class="missed-count">✗ 4x</div>
+            </div>
+            <div class="missed-item">
+              <div><div class="missed-word">die Wohnung</div><div class="missed-trans">apartment</div></div>
+              <div class="missed-count">✗ 3x</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         PAGE: FOLDERS LIST
+    ══════════════════════════════════ -->
+    <div class="page" id="page-folders">
+      <div class="topbar">
+        <div>
+          <div class="page-title">My Folders</div>
+          <div class="page-subtitle">4 folders · 247 knowledge items total</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost btn-sm">＋ New Folder</button>
+          <button class="btn btn-primary btn-sm" onclick="showPage('upload')">↑ Upload Pages</button>
+        </div>
+      </div>
+
+      <div class="input-row">
+        <input class="input" placeholder="🔍  Search folders..." style="max-width:320px">
+        <button class="btn btn-ghost btn-sm">Filter</button>
+      </div>
+
+      <div class="folders-grid">
+        <div class="folder-card" style="--folder-color:var(--blue)" onclick="showPage('folder-detail')">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+            <div class="folder-name">Kapitel 3 — Berufe</div>
+            <span class="badge badge-green">Ready</span>
+          </div>
+          <div class="folder-lang">🇩🇪 German A1 · Netzwerk Neu</div>
+          <div class="folder-stats">
+            <div class="folder-stat"><strong>45</strong> vocab</div>
+            <div class="folder-stat"><strong>6</strong> patterns</div>
+            <div class="folder-stat"><strong>18</strong> cards</div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:72%"></div></div>
+          <div class="folder-footer">
+            <span style="font-size:12px;color:var(--text2)">72% accuracy</span>
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showPage('session')">▶ Review</button>
+          </div>
+        </div>
+
+        <div class="folder-card" style="--folder-color:var(--purple)" onclick="showPage('folder-detail')">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+            <div class="folder-name">Kapitel 4 — Familie</div>
+            <span class="badge badge-amber">Due</span>
+          </div>
+          <div class="folder-lang">🇩🇪 German A1 · Netzwerk Neu</div>
+          <div class="folder-stats">
+            <div class="folder-stat"><strong>38</strong> vocab</div>
+            <div class="folder-stat"><strong>4</strong> patterns</div>
+            <div class="folder-stat"><strong>14</strong> cards</div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:55%"></div></div>
+          <div class="folder-footer">
+            <span style="font-size:12px;color:var(--text2)">55% accuracy</span>
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showPage('session')">▶ Review</button>
+          </div>
+        </div>
+
+        <div class="folder-card" style="--folder-color:var(--green)">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+            <div class="folder-name">Kapitel 1 — Hallo!</div>
+            <span class="badge badge-green">Strong</span>
+          </div>
+          <div class="folder-lang">🇩🇪 German A1 · Netzwerk Neu</div>
+          <div class="folder-stats">
+            <div class="folder-stat"><strong>29</strong> vocab</div>
+            <div class="folder-stat"><strong>3</strong> patterns</div>
+            <div class="folder-stat"><strong>9</strong> cards</div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:91%"></div></div>
+          <div class="folder-footer">
+            <span style="font-size:12px;color:var(--text2)">91% accuracy</span>
+            <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showPage('session')">▶ Review</button>
+          </div>
+        </div>
+
+        <div class="folder-card" style="--folder-color:var(--amber)">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+            <div class="folder-name">Kapitel 2 — Im Café</div>
+            <span class="badge badge-blue">New</span>
+          </div>
+          <div class="folder-lang">🇩🇪 German A1 · Netzwerk Neu</div>
+          <div class="folder-stats">
+            <div class="folder-stat"><strong>52</strong> vocab</div>
+            <div class="folder-stat"><strong>5</strong> patterns</div>
+            <div class="folder-stat"><strong>0</strong> cards</div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+          <div class="folder-footer">
+            <span style="font-size:12px;color:var(--text2)">Not reviewed yet</span>
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showPage('session')">▶ Start</button>
+          </div>
+        </div>
+
+        <!-- New folder CTA -->
+        <div class="folder-card" style="border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;gap:10px;cursor:pointer" onclick="showPage('upload')">
+          <div style="font-size:28px;opacity:0.4">＋</div>
+          <div style="font-size:14px;color:var(--text2);font-weight:500">Create new folder</div>
+          <div style="font-size:12px;color:var(--text3);text-align:center">Upload pages from any language book to get started</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         PAGE: FOLDER DETAIL
+    ══════════════════════════════════ -->
+    <div class="page" id="page-folder-detail">
+      <div class="breadcrumb">
+        <span onclick="showPage('folders')">My Folders</span>
+        <span class="sep">›</span>
+        <span class="current">Kapitel 3 — Berufe</span>
+      </div>
+
+      <div class="folder-header-card">
+        <div>
+          <div style="font-family:var(--font-head);font-size:22px;font-weight:700;margin-bottom:6px">Kapitel 3 — Berufe</div>
+          <div style="font-size:14px;color:var(--text2);margin-bottom:14px">🇩🇪 German A1 · Netzwerk Neu Übungsbuch · Topic: <strong style="color:var(--text)">Professions & Workplace</strong></div>
+          <div style="display:flex;gap:16px">
+            <div class="folder-stat"><strong>45</strong> vocab items</div>
+            <div class="folder-stat"><strong>6</strong> grammar patterns</div>
+            <div class="folder-stat"><strong>18</strong> flashcards</div>
+            <div class="folder-stat"><strong>3</strong> exercise types</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+          <button class="btn btn-primary" onclick="showPage('session')">▶ Start Review</button>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('upload')">↑ Add Pages</button>
+          <span class="badge badge-green">72% accuracy</span>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="knowledge-tabs">
+        <div class="ktab active" onclick="switchTab(this,'vocab')">Vocabulary (45)</div>
+        <div class="ktab" onclick="switchTab(this,'grammar')">Grammar (6)</div>
+        <div class="ktab" onclick="switchTab(this,'exercises')">Exercise Types (3)</div>
+      </div>
+
+      <!-- Vocab tab -->
+      <div id="tab-vocab">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <input class="input" placeholder="Search vocab..." style="max-width:280px">
+          <div style="font-size:13px;color:var(--text2)">Showing 45 items</div>
+        </div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r2);padding:10px 16px;margin-bottom:10px;display:grid;grid-template-columns:1fr 1fr 2fr;gap:12px;font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">
+          <div>German</div><div>Indonesian</div><div>Context</div>
+        </div>
+        <div class="vocab-item"><div class="vocab-de">die Arbeit, -en</div><div class="vocab-id">pekerjaan</div><div><span class="vocab-ctx">Beruf</span></div></div>
+        <div class="vocab-item"><div class="vocab-de">der Arzt, ¨-e</div><div class="vocab-id">dokter (pria)</div><div><span class="vocab-ctx">Berufe</span></div></div>
+        <div class="vocab-item"><div class="vocab-de">die Ärztin, -nen</div><div class="vocab-id">dokter (wanita)</div><div><span class="vocab-ctx">Berufe</span></div></div>
+        <div class="vocab-item"><div class="vocab-de">arbeiten</div><div class="vocab-id">bekerja</div><div><span class="vocab-ctx">Verb</span></div></div>
+        <div class="vocab-item"><div class="vocab-de">das Büro, -s</div><div class="vocab-id">kantor</div><div><span class="vocab-ctx">Arbeitsplatz</span></div></div>
+        <div class="vocab-item"><div class="vocab-de">der Chef, -s</div><div class="vocab-id">bos / atasan</div><div><span class="vocab-ctx">Beruf</span></div></div>
+        <div class="vocab-item"><div class="vocab-de">verdienen</div><div class="vocab-id">menghasilkan / mendapat</div><div><span class="vocab-ctx">Verb</span></div></div>
+        <div style="text-align:center;padding:16px;color:var(--text3);font-size:13px">+ 38 more items</div>
+      </div>
+
+      <!-- Grammar tab (hidden) -->
+      <div id="tab-grammar" style="display:none">
+        <div class="grammar-item">
+          <div class="grammar-pattern">Akkusativ — Indefinite Article</div>
+          <div style="font-size:13px;color:var(--text2);margin-bottom:8px">Masculine: ein → einen · Feminine: eine → eine · Neuter: ein → ein</div>
+          <div class="grammar-example">"Ich suche <span style="color:var(--blue2);font-style:normal;font-weight:600">einen</span> Arzt." / "Sie hat <span style="color:var(--blue2);font-style:normal;font-weight:600">eine</span> Arbeit."</div>
+        </div>
+        <div class="grammar-item">
+          <div class="grammar-pattern">Verb Conjugation — arbeiten</div>
+          <div style="font-size:13px;color:var(--text2);margin-bottom:8px">Present tense: ich arbeite · du arbeitest · er/sie arbeitet · wir arbeiten</div>
+          <div class="grammar-example">"Wo <span style="color:var(--blue2);font-style:normal;font-weight:600">arbeiten</span> Sie?" / "Ich <span style="color:var(--blue2);font-style:normal;font-weight:600">arbeite</span> in einem Büro."</div>
+        </div>
+        <div class="grammar-item">
+          <div class="grammar-pattern">W-Fragen — Interrogatives</div>
+          <div style="font-size:13px;color:var(--text2);margin-bottom:8px">Was? Wo? Wer? Wie? Woher?</div>
+          <div class="grammar-example">"<span style="color:var(--blue2);font-style:normal;font-weight:600">Was</span> sind Sie von Beruf?" / "<span style="color:var(--blue2);font-style:normal;font-weight:600">Wo</span> arbeiten Sie?"</div>
+        </div>
+      </div>
+
+      <!-- Exercises tab (hidden) -->
+      <div id="tab-exercises" style="display:none">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="card"><div style="font-family:var(--font-head);font-size:15px;font-weight:600;margin-bottom:6px;color:var(--blue2)">Fill in the Blank</div><div style="font-size:13px;color:var(--text2)">Found on pages 34, 36, 38. Typically involves completing sentences with profession vocabulary.</div></div>
+          <div class="card"><div style="font-family:var(--font-head);font-size:15px;font-weight:600;margin-bottom:6px;color:var(--purple)">Matching / Zuordnung</div><div style="font-size:13px;color:var(--text2)">Found on pages 33, 37. Match profession names with images or descriptions.</div></div>
+          <div class="card"><div style="font-family:var(--font-head);font-size:15px;font-weight:600;margin-bottom:6px;color:var(--green)">Dialogue Completion</div><div style="font-size:13px;color:var(--text2)">Found on pages 35, 39. Complete dialogues between two people discussing their jobs.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         PAGE: UPLOAD
+    ══════════════════════════════════ -->
+    <div class="page" id="page-upload">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Upload Pages</div>
+          <div class="page-subtitle">Upload images or PDF pages — AI will extract the learning content automatically.</div>
+        </div>
+      </div>
+
+      <div style="max-width:680px">
+        <!-- Folder select -->
+        <div style="margin-bottom:20px">
+          <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Upload to folder</div>
+          <div style="display:flex;gap:10px">
+            <select class="input" style="max-width:320px">
+              <option>Kapitel 3 — Berufe</option>
+              <option>Kapitel 4 — Familie</option>
+              <option>Kapitel 1 — Hallo!</option>
+              <option>＋ Create new folder...</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Privacy banner -->
+        <div class="privacy-banner">
+          <span style="font-size:18px">🔒</span>
+          <span><strong>Privacy notice:</strong> Your files are processed immediately and permanently deleted after extraction. Only learning data (vocabulary, grammar) is stored — never your original files.</span>
+        </div>
+
+        <!-- Drop zone -->
+        <div class="upload-zone" onclick="simulateUpload()">
+          <div class="upload-icon">📄</div>
+          <div class="upload-title">Drop files here or click to browse</div>
+          <div class="upload-sub" style="margin-top:4px">JPEG, PNG, WEBP, PDF · Multiple files supported</div>
+          <div style="margin-top:16px">
+            <button class="btn btn-primary" onclick="event.stopPropagation();simulateUpload()">Choose Files</button>
+          </div>
+        </div>
+
+        <!-- File list (populated on simulate) -->
+        <div id="file-list" class="file-list" style="display:none">
+          <div class="section-header" style="margin-bottom:12px">
+            <div class="section-title">Processing Queue</div>
+            <span id="processing-count" class="badge badge-blue">0 / 4 done</span>
+          </div>
+          <div class="file-item">
+            <div class="file-icon">🖼️</div>
+            <div class="file-info">
+              <div class="file-name">netzwerk_kap3_pg33.jpg</div>
+              <div class="file-size">1.2 MB · Vocabulary page</div>
+              <div class="file-progress"><div class="file-progress-fill" id="fp1" style="width:0%"></div></div>
+            </div>
+            <div class="file-status" id="fs1" style="color:var(--text3)">Queued</div>
+          </div>
+          <div class="file-item">
+            <div class="file-icon">🖼️</div>
+            <div class="file-info">
+              <div class="file-name">netzwerk_kap3_pg34.jpg</div>
+              <div class="file-size">1.4 MB · Grammar & exercises</div>
+              <div class="file-progress"><div class="file-progress-fill" id="fp2" style="width:0%"></div></div>
+            </div>
+            <div class="file-status" id="fs2" style="color:var(--text3)">Queued</div>
+          </div>
+          <div class="file-item">
+            <div class="file-icon">📄</div>
+            <div class="file-info">
+              <div class="file-name">netzwerk_kap3_pg35-36.pdf</div>
+              <div class="file-size">2.1 MB · 2 pages · Dialogue & vocab</div>
+              <div class="file-progress"><div class="file-progress-fill" id="fp3" style="width:0%"></div></div>
+            </div>
+            <div class="file-status" id="fs3" style="color:var(--text3)">Queued</div>
+          </div>
+          <div class="file-item">
+            <div class="file-icon">🖼️</div>
+            <div class="file-info">
+              <div class="file-name">netzwerk_kap3_pg37.jpg</div>
+              <div class="file-size">0.9 MB · Exercise page</div>
+              <div class="file-progress"><div class="file-progress-fill" id="fp4" style="width:0%"></div></div>
+            </div>
+            <div class="file-status" id="fs4" style="color:var(--text3)">Queued</div>
+          </div>
+        </div>
+
+        <!-- Done state (hidden) -->
+        <div id="upload-done" style="display:none">
+          <div style="background:var(--green-dim);border:1px solid rgba(16,185,129,0.3);border-radius:var(--r);padding:24px;text-align:center;margin-top:16px">
+            <div style="font-size:32px;margin-bottom:8px">✅</div>
+            <div style="font-family:var(--font-head);font-size:18px;font-weight:700;color:var(--green);margin-bottom:6px">Extraction Complete!</div>
+            <div style="font-size:14px;color:var(--text2);margin-bottom:16px">All files processed and deleted. <strong style="color:var(--text)">+47 new knowledge items</strong> added to Kapitel 3.</div>
+            <div style="display:flex;gap:10px;justify-content:center">
+              <button class="btn btn-ghost btn-sm" onclick="showPage('folder-detail')">View Knowledge Base</button>
+              <button class="btn btn-primary btn-sm" onclick="showPage('session')">▶ Start Review Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         PAGE: REVIEW SESSION
+    ══════════════════════════════════ -->
+    <div class="page" id="page-session">
+      <div class="session-wrap">
+        <div class="session-topbar">
+          <div class="timer-pill">
+            <div class="timer-dot"></div>
+            <span id="timer-display">28:14</span>
+          </div>
+          <div class="session-progress">
+            <div class="session-prog-bar"><div class="session-prog-fill" style="width:35%"></div></div>
+            <div class="session-count">7 / 20 questions</div>
+          </div>
+          <div class="score-pill">⭐ <span id="score-display">60</span> pts</div>
+        </div>
+
+        <!-- Question card -->
+        <div class="question-card" id="q-card">
+          <div class="q-type-badge"><span class="badge badge-blue">Fill in the Blank</span></div>
+          <div class="q-text" id="q-text">
+            Complete the sentence: "Ich bin <span class="q-highlight">_______</span> von Beruf."<br>
+            <span style="font-size:15px;color:var(--text2);font-weight:400">(I am a <span style="color:var(--text)">doctor</span> by profession.)</span>
+          </div>
+          <div class="options-grid" id="options">
+            <div class="option" onclick="selectAnswer(this, false)">der Lehrer</div>
+            <div class="option" onclick="selectAnswer(this, true)">Arzt</div>
+            <div class="option" onclick="selectAnswer(this, false)">die Arbeit</div>
+            <div class="option" onclick="selectAnswer(this, false)">das Büro</div>
+          </div>
+        </div>
+
+        <!-- Feedback -->
+        <div class="feedback-card" id="feedback">
+          <div class="feedback-title" id="feedback-title"></div>
+          <div id="feedback-body" style="color:var(--text2)"></div>
+        </div>
+
+        <div class="q-actions">
+          <button class="btn btn-ghost btn-sm" id="bookmark-btn" style="display:none" onclick="bookmarkCard()">🔖 Add to Flashcards</button>
+          <button class="btn btn-primary" id="next-btn" style="display:none;margin-left:auto" onclick="nextQuestion()">Next Question →</button>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('summary')" style="margin-left:auto" id="end-btn">End Session</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         PAGE: SESSION SUMMARY
+    ══════════════════════════════════ -->
+    <div class="page" id="page-summary">
+      <div class="summary-card">
+        <div style="font-size:14px;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">Session Complete</div>
+        <div class="summary-score">780</div>
+        <div class="summary-label">Points earned · Kapitel 3 — Berufe</div>
+        <div class="summary-stats">
+          <div><div class="s-stat-val" style="color:var(--green)">85%</div><div class="s-stat-lbl">Accuracy</div></div>
+          <div><div class="s-stat-val" style="color:var(--blue2)">17/20</div><div class="s-stat-lbl">Correct</div></div>
+          <div><div class="s-stat-val" style="color:var(--amber)">24 min</div><div class="s-stat-lbl">Duration</div></div>
+          <div><div class="s-stat-val" style="color:var(--purple)">+2</div><div class="s-stat-lbl">Cards Added</div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:28px;text-align:left">
+          <div style="font-size:14px;font-weight:600;margin-bottom:4px">Missed this session:</div>
+          <div class="card" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-weight:600">die Arbeit</div><div style="font-size:12px;color:var(--text2)">pekerjaan</div></div>
+            <span class="badge badge-red">Missed</span>
+          </div>
+          <div class="card" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-weight:600">verdienen</div><div style="font-size:12px;color:var(--text2)">menghasilkan</div></div>
+            <span class="badge badge-red">Missed</span>
+          </div>
+          <div class="card" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-weight:600">das Büro</div><div style="font-size:12px;color:var(--text2)">kantor</div></div>
+            <span class="badge badge-amber">Almost</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;justify-content:center">
+          <button class="btn btn-ghost" onclick="showPage('dashboard')">← Dashboard</button>
+          <button class="btn btn-primary" onclick="showPage('session')">🔁 Review Again</button>
+          <button class="btn btn-ghost" onclick="showPage('flashcards')">◈ Study Flashcards</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         PAGE: FLASHCARDS
+    ══════════════════════════════════ -->
+    <div class="page" id="page-flashcards">
+      <div class="flash-wrap">
+        <div class="flash-topbar">
+          <div>
+            <div class="page-title">Flashcards</div>
+            <div class="page-subtitle">Kapitel 3 — Berufe</div>
+          </div>
+          <div class="due-badge">12 due today</div>
+        </div>
+
+        <!-- Progress dots -->
+        <div class="flash-progress-row">
+          <div class="flash-dot done"></div>
+          <div class="flash-dot done"></div>
+          <div class="flash-dot done"></div>
+          <div class="flash-dot current"></div>
+          <div class="flash-dot"></div>
+          <div class="flash-dot"></div>
+          <div class="flash-dot"></div>
+          <div class="flash-dot"></div>
+          <div class="flash-dot"></div>
+          <div class="flash-dot"></div>
+          <div class="flash-dot"></div>
+          <div class="flash-dot"></div>
+          <span style="font-size:12px;color:var(--text2);margin-left:8px">4 / 12</span>
+        </div>
+
+        <!-- Flip card -->
+        <div class="flashcard-scene" onclick="flipCard()">
+          <div class="flashcard-inner" id="fc-inner">
+            <div class="flashcard-face front">
+              <div class="card-hint">German → Indonesian</div>
+              <div class="card-article">der</div>
+              <div class="card-word">Arzt</div>
+              <div style="margin-top:12px;color:var(--text3);font-size:13px">Click to reveal translation</div>
+            </div>
+            <div class="flashcard-face back">
+              <div class="card-hint">Translation</div>
+              <div class="card-translation">dokter (laki-laki)</div>
+              <div class="card-word" style="font-size:26px">der Arzt</div>
+              <div class="card-example">"Ich bin <span style="color:var(--blue2);font-style:normal">Arzt</span> von Beruf." — I am a doctor by profession.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-hint" id="flip-hint">👆 Tap card to flip</div>
+
+        <!-- Rating buttons (show after flip) -->
+        <div class="rating-bar" id="rating-bar" style="opacity:0.3;pointer-events:none">
+          <button class="rating-btn r-again" onclick="rateCard()">Again<span class="rating-label">&lt;1 min</span></button>
+          <button class="rating-btn r-hard" onclick="rateCard()">Hard<span class="rating-label">~10 min</span></button>
+          <button class="rating-btn r-good" onclick="rateCard()">Good<span class="rating-label">4 days</span></button>
+          <button class="rating-btn r-easy" onclick="rateCard()">Easy<span class="rating-label">8 days</span></button>
+        </div>
+
+        <div style="text-align:center;margin-top:20px">
+          <span style="font-size:12px;color:var(--text3)">SM-2 algorithm · Next review calculated from your rating</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         PAGE: SETTINGS (simple)
+    ══════════════════════════════════ -->
+    <div class="page" id="page-settings">
+      <div class="topbar"><div><div class="page-title">Settings</div><div class="page-subtitle">Personalize your learning experience</div></div></div>
+      <div style="max-width:560px;display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div style="font-family:var(--font-head);font-size:15px;font-weight:600;margin-bottom:16px">Global Preferences</div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div><div style="font-size:13px;color:var(--text2);margin-bottom:6px;font-weight:500">Native Language (L1)</div><select class="input"><option>Indonesian (Bahasa)</option><option>English</option><option>Javanese</option></select></div>
+            <div><div style="font-size:13px;color:var(--text2);margin-bottom:6px;font-weight:500">Default Session Duration</div><select class="input"><option>30 minutes</option><option>15 minutes</option><option>45 minutes</option><option>60 minutes</option></select></div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-family:var(--font-head);font-size:15px;font-weight:600;margin-bottom:16px">Per-Folder: Kapitel 3 — Berufe</div>
+          <div style="font-size:13px;color:var(--text2);margin-bottom:14px">Toggle question types for this folder:</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><div style="font-size:14px;font-weight:500">Multiple Choice</div><div style="font-size:12px;color:var(--text2)">4 options, one correct</div></div>
+              <div style="width:44px;height:24px;background:var(--blue);border-radius:12px;cursor:pointer;position:relative"><div style="position:absolute;right:2px;top:2px;width:20px;height:20px;background:white;border-radius:50%"></div></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><div style="font-size:14px;font-weight:500">Fill in the Blank</div><div style="font-size:12px;color:var(--text2)">Complete the sentence</div></div>
+              <div style="width:44px;height:24px;background:var(--blue);border-radius:12px;cursor:pointer;position:relative"><div style="position:absolute;right:2px;top:2px;width:20px;height:20px;background:white;border-radius:50%"></div></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><div style="font-size:14px;font-weight:500">Translation ID → DE</div><div style="font-size:12px;color:var(--text2)">Indonesian to German</div></div>
+              <div style="width:44px;height:24px;background:var(--blue);border-radius:12px;cursor:pointer;position:relative"><div style="position:absolute;right:2px;top:2px;width:20px;height:20px;background:white;border-radius:50%"></div></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><div style="font-size:14px;font-weight:500">Translation DE → ID</div><div style="font-size:12px;color:var(--text2)">German to Indonesian</div></div>
+              <div style="width:44px;height:24px;background:var(--border);border-radius:12px;cursor:pointer;position:relative"><div style="position:absolute;left:2px;top:2px;width:20px;height:20px;background:white;border-radius:50%"></div></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><div style="font-size:14px;font-weight:500">Sentence Construction</div><div style="font-size:12px;color:var(--text2)">Order the words correctly</div></div>
+              <div style="width:44px;height:24px;background:var(--border);border-radius:12px;cursor:pointer;position:relative"><div style="position:absolute;left:2px;top:2px;width:20px;height:20px;background:white;border-radius:50%"></div></div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // ── PAGE NAVIGATION ──────────────────────────────────────
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const map = { dashboard:'dashboard', folders:'folders', 'folder-detail':'folders', upload:'folders', session:'dashboard', summary:'dashboard', flashcards:'flashcards', settings:'settings' };
+    const navMap = { 'dashboard': 0, 'folders': 1, 'folder-detail': 1, 'upload': 1, 'flashcards': 2, 'settings': 4 };
+    const items = document.querySelectorAll('.nav-item');
+    if (navMap[id] !== undefined) items[navMap[id]].classList.add('active');
+
+    if (id === 'session') { startTimer(); resetQuestion(); }
+    if (id === 'flashcards') { resetFlash(); }
+  }
+
+  // ── FOLDER TABS ───────────────────────────────────────────
+  function switchTab(el, tab) {
+    document.querySelectorAll('.ktab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    ['vocab','grammar','exercises'].forEach(t => {
+      document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+    });
+  }
+
+  // ── UPLOAD SIMULATION ────────────────────────────────────
+  function simulateUpload() {
+    const list = document.getElementById('file-list');
+    list.style.display = 'flex';
+    document.getElementById('upload-done').style.display = 'none';
+
+    // Reset
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById('fp' + i).style.width = '0%';
+      document.getElementById('fs' + i).textContent = 'Queued';
+      document.getElementById('fs' + i).style.color = 'var(--text3)';
+    }
+
+    const steps = [
+      { id: 1, delays: [300, 1800], label: '✓ Done', color: 'var(--green)' },
+      { id: 2, delays: [800, 2600], label: '✓ Done', color: 'var(--green)' },
+      { id: 3, delays: [1200, 3400], label: '✓ Done', color: 'var(--green)' },
+      { id: 4, delays: [1600, 4200], label: '✓ Done', color: 'var(--green)' },
+    ];
+
+    let done = 0;
+    steps.forEach(s => {
+      setTimeout(() => {
+        document.getElementById('fs' + s.id).textContent = '⟳ Processing';
+        document.getElementById('fs' + s.id).style.color = 'var(--blue2)';
+        document.getElementById('fp' + s.id).style.width = '60%';
+      }, s.delays[0]);
+      setTimeout(() => {
+        document.getElementById('fp' + s.id).style.width = '100%';
+        document.getElementById('fs' + s.id).textContent = s.label;
+        document.getElementById('fs' + s.id).style.color = s.color;
+        done++;
+        document.getElementById('processing-count').textContent = done + ' / 4 done';
+        if (done === 4) {
+          setTimeout(() => {
+            document.getElementById('upload-done').style.display = 'block';
+          }, 400);
+        }
+      }, s.delays[1]);
+    });
+  }
+
+  // ── TIMER ─────────────────────────────────────────────────
+  let timerInterval = null;
+  let seconds = 1694;
+
+  function startTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    seconds = 1694;
+    timerInterval = setInterval(() => {
+      seconds--;
+      if (seconds < 0) { clearInterval(timerInterval); return; }
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      document.getElementById('timer-display').textContent =
+        String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+    }, 1000);
+  }
+
+  // ── QUIZ LOGIC ────────────────────────────────────────────
+  const questions = [
+    {
+      type: 'Fill in the Blank', badge: 'badge-blue',
+      text: 'Complete the sentence: "Ich bin <span class="q-highlight">_______</span> von Beruf."<br><span style="font-size:15px;color:var(--text2);font-weight:400">(I am a <span style="color:var(--text)">doctor</span> by profession.)</span>',
+      options: ['der Lehrer', 'Arzt', 'die Arbeit', 'das Büro'],
+      correct: 1,
+      explanation: '✓ Correct! "Arzt" (male doctor) is used without an article after "bin" in professions. E.g. "Ich bin Arzt." — German drops the article for professions after sein.'
+    },
+    {
+      type: 'Translation', badge: 'badge-purple',
+      text: 'Translate to German: <span class="q-highlight">"to work"</span>',
+      options: ['kaufen', 'arbeiten', 'verdienen', 'lernen'],
+      correct: 1,
+      explanation: '✓ Correct! "arbeiten" means "to work". Conjugation: ich arbeite, du arbeitest, er/sie arbeitet.'
+    },
+    {
+      type: 'Multiple Choice', badge: 'badge-amber',
+      text: 'What is the plural of <span class="q-highlight">"der Arzt"</span>?',
+      options: ['die Ärzte', 'die Arzte', 'die Ärztin', 'die Ärzt'],
+      correct: 0,
+      explanation: '✓ Correct! "die Ärzte" is the plural. Note the umlaut change: Arzt → Ärzte. The feminine form is "die Ärztin".'
+    }
+  ];
+  let qIdx = 0;
+  let score = 60;
+  let answered = false;
+
+  function resetQuestion() {
+    qIdx = 0; score = 60; answered = false;
+    document.getElementById('score-display').textContent = score;
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    const q = questions[qIdx % questions.length];
+    answered = false;
+    document.getElementById('q-text').innerHTML = q.text;
+    document.querySelector('.q-type-badge').innerHTML = `<span class="badge ${q.badge}">${q.type}</span>`;
+    const opts = document.getElementById('options');
+    opts.innerHTML = '';
+    q.options.forEach((o, i) => {
+      const div = document.createElement('div');
+      div.className = 'option';
+      div.textContent = o;
+      div.onclick = () => selectAnswer(div, i === q.correct, q.explanation);
+      opts.appendChild(div);
+    });
+    document.getElementById('feedback').className = 'feedback-card';
+    document.getElementById('next-btn').style.display = 'none';
+    document.getElementById('bookmark-btn').style.display = 'none';
+    document.getElementById('end-btn').style.display = 'inline-flex';
+  }
+
+  function selectAnswer(el, correct, explanation) {
+    if (answered) return;
+    answered = true;
+    const q = questions[qIdx % questions.length];
+    const opts = document.querySelectorAll('.option');
+
+    if (correct) {
+      el.classList.add('correct');
+      score += 15;
+      document.getElementById('score-display').textContent = score;
+      document.getElementById('feedback').className = 'feedback-card feedback-correct show';
+      document.getElementById('feedback-title').textContent = '✓ Richtig! (Correct)';
+      document.getElementById('feedback-body').innerHTML = explanation || q.explanation;
+    } else {
+      el.classList.add('wrong');
+      opts[q.correct].classList.add('correct');
+      document.getElementById('feedback').className = 'feedback-card feedback-wrong show';
+      document.getElementById('feedback-title').innerHTML = '✗ Falsch — correct answer: <strong>' + q.options[q.correct] + '</strong>';
+      document.getElementById('feedback-body').innerHTML = (explanation || q.explanation).replace('✓ Correct!', 'Note:');
+    }
+    document.getElementById('next-btn').style.display = 'inline-flex';
+    document.getElementById('bookmark-btn').style.display = 'inline-flex';
+    document.getElementById('end-btn').style.display = 'none';
+  }
+
+  function nextQuestion() {
+    qIdx++;
+    loadQuestion();
+    const fill = Math.min((qIdx / 20) * 100, 100);
+    document.querySelector('.session-prog-fill').style.width = fill + '%';
+    document.querySelector('.session-count').textContent = (qIdx + 1) + ' / 20 questions';
+    if (qIdx >= 3) { showPage('summary'); clearInterval(timerInterval); }
+  }
+
+  function bookmarkCard() {
+    document.getElementById('bookmark-btn').textContent = '✓ Added to Flashcards';
+    document.getElementById('bookmark-btn').style.color = 'var(--green)';
+  }
+
+  // ── FLASHCARD LOGIC ───────────────────────────────────────
+  let isFlipped = false;
+
+  function resetFlash() {
+    isFlipped = false;
+    document.getElementById('fc-inner').classList.remove('flipped');
+    document.getElementById('rating-bar').style.opacity = '0.3';
+    document.getElementById('rating-bar').style.pointerEvents = 'none';
+    document.getElementById('flip-hint').textContent = '👆 Tap card to flip';
+  }
+
+  function flipCard() {
+    isFlipped = !isFlipped;
+    document.getElementById('fc-inner').classList.toggle('flipped', isFlipped);
+    if (isFlipped) {
+      document.getElementById('rating-bar').style.opacity = '1';
+      document.getElementById('rating-bar').style.pointerEvents = 'auto';
+      document.getElementById('flip-hint').textContent = 'Rate your recall 👇';
+    } else {
+      document.getElementById('rating-bar').style.opacity = '0.3';
+      document.getElementById('rating-bar').style.pointerEvents = 'none';
+      document.getElementById('flip-hint').textContent = '👆 Tap card to flip';
+    }
+  }
+
+  function rateCard() {
+    resetFlash();
+    // Advance dot
+    const dots = document.querySelectorAll('.flash-dot');
+    let cur = -1;
+    dots.forEach((d, i) => { if (d.classList.contains('current')) cur = i; });
+    if (cur >= 0 && cur < dots.length - 1) {
+      dots[cur].classList.remove('current'); dots[cur].classList.add('done');
+      dots[cur + 1].classList.add('current');
+      document.querySelector('.flash-progress-row span').textContent = (cur + 2) + ' / 12';
+    }
+  }
+</script>
+</body>
+</html>

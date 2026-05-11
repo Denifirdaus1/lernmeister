@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "better-auth": "^1.6.9",
+    "pg": "^8.20.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.20.0"
+  }
+}

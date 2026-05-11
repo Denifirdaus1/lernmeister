@@ -1,5 +1,5 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
-import { env } from '@/lib/env';
+import { env } from '@/lib/env.server';
 import type { Database } from './types';
 
 /**

@@ -19,6 +19,7 @@ const extractionSchema = z.object({
       subtopics: z.array(z.string()).optional(),
       level_hint: z.string().nullable().optional(),
     })
+    .nullable()
     .optional(),
   vocabulary: z
     .array(
@@ -27,9 +28,9 @@ const extractionSchema = z.object({
         article: z.string().nullable().optional(),
         plural: z.string().nullable().optional(),
         translation: z.string().default(''),
-        context: z.string().optional(),
-        example_sentence: z.string().optional(),
-        example_translation: z.string().optional(),
+        context: z.string().nullable().optional(),
+        example_sentence: z.string().nullable().optional(),
+        example_translation: z.string().nullable().optional(),
       }),
     )
     .default([]),
@@ -39,7 +40,7 @@ const extractionSchema = z.object({
         pattern_name: z.string(),
         rule: z.string(),
         examples: z
-          .array(z.object({ sentence: z.string(), translation: z.string().optional() }))
+          .array(z.object({ sentence: z.string(), translation: z.string().nullable().optional() }))
           .default([]),
         related_patterns: z.array(z.string()).optional(),
       }),
@@ -64,34 +65,53 @@ const extractionSchema = z.object({
 
 const JSON_SCHEMA = {
   type: 'object',
-  required: ['target_language', 'vocabulary', 'grammar_patterns', 'exercise_types'],
+  required: [
+    'target_language',
+    'topic_context',
+    'vocabulary',
+    'grammar_patterns',
+    'exercise_types',
+  ],
   additionalProperties: false,
   properties: {
     target_language: { type: 'string' },
     topic_context: {
-      type: 'object',
-      required: ['topic'],
-      additionalProperties: false,
-      properties: {
-        topic: { type: 'string' },
-        subtopics: { type: 'array', items: { type: 'string' } },
-        level_hint: { type: ['string', 'null'] },
-      },
+      anyOf: [
+        { type: 'null' },
+        {
+          type: 'object',
+          required: ['topic', 'subtopics', 'level_hint'],
+          additionalProperties: false,
+          properties: {
+            topic: { type: 'string' },
+            subtopics: { type: 'array', items: { type: 'string' } },
+            level_hint: { type: ['string', 'null'] },
+          },
+        },
+      ],
     },
     vocabulary: {
       type: 'array',
       items: {
         type: 'object',
-        required: ['term', 'translation'],
+        required: [
+          'term',
+          'article',
+          'plural',
+          'translation',
+          'context',
+          'example_sentence',
+          'example_translation',
+        ],
         additionalProperties: false,
         properties: {
           term: { type: 'string' },
           article: { type: ['string', 'null'] },
           plural: { type: ['string', 'null'] },
           translation: { type: 'string' },
-          context: { type: 'string' },
-          example_sentence: { type: 'string' },
-          example_translation: { type: 'string' },
+          context: { type: ['string', 'null'] },
+          example_sentence: { type: ['string', 'null'] },
+          example_translation: { type: ['string', 'null'] },
         },
       },
     },
@@ -99,7 +119,7 @@ const JSON_SCHEMA = {
       type: 'array',
       items: {
         type: 'object',
-        required: ['pattern_name', 'rule', 'examples'],
+        required: ['pattern_name', 'rule', 'examples', 'related_patterns'],
         additionalProperties: false,
         properties: {
           pattern_name: { type: 'string' },
@@ -108,11 +128,11 @@ const JSON_SCHEMA = {
             type: 'array',
             items: {
               type: 'object',
-              required: ['sentence'],
+              required: ['sentence', 'translation'],
               additionalProperties: false,
               properties: {
                 sentence: { type: 'string' },
-                translation: { type: 'string' },
+                translation: { type: ['string', 'null'] },
               },
             },
           },
@@ -124,7 +144,7 @@ const JSON_SCHEMA = {
       type: 'array',
       items: {
         type: 'object',
-        required: ['format', 'description'],
+        required: ['format', 'description', 'page_hint'],
         additionalProperties: false,
         properties: {
           format: {

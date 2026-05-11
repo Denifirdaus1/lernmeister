@@ -289,7 +289,7 @@ Deno.serve(async (req: Request) => {
         folder_id: job.folder_id,
         user_id: job.user_id,
         target_language: result.target_language,
-        item_type: 'grammar',
+        item_type: 'grammar_pattern',
         content: g,
         source_page_hint: job.file_name,
       });
@@ -299,7 +299,7 @@ Deno.serve(async (req: Request) => {
         folder_id: job.folder_id,
         user_id: job.user_id,
         target_language: result.target_language,
-        item_type: 'exercise',
+        item_type: 'exercise_type',
         content: e,
         source_page_hint: job.file_name,
       });

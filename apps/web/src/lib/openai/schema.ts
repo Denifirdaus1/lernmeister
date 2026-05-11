@@ -5,8 +5,8 @@ import { z } from 'zod';
  *
  * Each named section maps to one or more rows in `knowledge_items`:
  *   vocabulary[i]       → item_type = 'vocabulary'
- *   grammar_patterns[i] → item_type = 'grammar'
- *   exercise_types[i]   → item_type = 'exercise'
+ *   grammar_patterns[i] → item_type = 'grammar_pattern'
+ *   exercise_types[i]   → item_type = 'exercise_type'
  *   topic_context       → item_type = 'topic_context'  (≤1 per page)
  *
  * The JSON schema object exported below is sent to OpenAI as
